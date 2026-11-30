@@ -111,6 +111,11 @@ def login():
         ).fetchone()
 
     if user is None or not check_password_hash(user["password_hash"], password):
+        app.logger.warning(
+            "Failed login attempt for username=%r from ip=%s",
+            username,
+            request.remote_addr or "unknown",
+        )
         flash("Invalid username or password.")
         return redirect(url_for("home"))
 
