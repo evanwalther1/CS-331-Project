@@ -1,0 +1,21 @@
+
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>Welcome</title>
+    <link rel="stylesheet" href="{{ url_for('static',filename='style.css') }}">
+</head>
+
+<body>
+    <main>
+        <h1>Welcome, {{ username }}!</h1>
+
+        <p>You successfully logged in as a regular user.</p>
+
+        <form method="post" action="{{ url_for('logout') }}">
+            <button>Log out</button>
+        </form>
+    </main>
+</body>
+</html>

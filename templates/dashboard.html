@@ -1,0 +1,82 @@
+
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Security dashboard</title>
+    <link rel="stylesheet" href="{{ url_for('static',filename='style.css') }}">
+</head>
+
+<body>
+    <main class="wide">
+        <h1>Admin security dashboard</h1>
+
+        <p>
+            Total recorded login attempts:
+            <strong>{{ total }}</strong>
+            · Defenses: {{ 'ON' if defenses else 'OFF (benchmark)' }}
+        </p>
+
+        <form method="post" action="{{ url_for('logout') }}">
+            <button>Log out</button>
+        </form>
+
+        <h2>Detected activity</h2>
+
+        <table>
+            <tr>
+                <th>Time (UTC)</th>
+                <th>Type</th>
+                <th>Subject</th>
+                <th>Reason</th>
+            </tr>
+
+            {% for a in alerts %}
+            <tr>
+                <td>{{ a.time }}</td>
+                <td>{{ a.attack_type }}</td>
+                <td>{{ a.subject }}</td>
+                <td>{{ a.description }}</td>
+            </tr>
+            {% endfor %}
+        </table>
+
+        <h2>Active account lockouts</h2>
+
+        <table>
+            <tr>
+                <th>Username</th>
+                <th>Locked until (UTC)</th>
+            </tr>
+
+            {% for u in locked %}
+            <tr>
+                <td>{{ u.username }}</td>
+                <td>{{ u.locked_until }}</td>
+            </tr>
+            {% endfor %}
+        </table>
+
+        <h2>Recent login attempts</h2>
+
+        <table>
+            <tr>
+                <th>Time (UTC)</th>
+                <th>Username</th>
+                <th>IP</th>
+                <th>Result</th>
+            </tr>
+
+            {% for a in attempts %}
+            <tr>
+                <td>{{ a.time }}</td>
+                <td>{{ a.username }}</td>
+                <td>{{ a.ip }}</td>
+                <td>{{ a.result }}</td>
+            </tr>
+            {% endfor %}
+        </table>
+    </main>
+</body>
+</html>

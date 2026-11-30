@@ -1,23 +1,39 @@
-<!DOCTYPE html>
-<html>
+
+<!doctype html>
+<html lang="en">
 <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
     <title>CS 331 Login</title>
+    <link rel="stylesheet" href="{{ url_for('static',filename='style.css') }}">
 </head>
+
 <body>
-    <h1>Login</h1>
+    <main>
+        <h1>CS 331 Secure Login Demo</h1>
+        <p>Local-only authentication and security monitoring project.</p>
 
-    <form method="POST" action="/login">
-        <p>Username:</p>
-        <input type="text" name="username" required>
+        {% for message in get_flashed_messages() %}
+            <p class="notice">{{ message }}</p>
+        {% endfor %}
 
-        <p>Password:</p>
-        <input type="password" name="password" required>
+        <form method="post" action="{{ url_for('login') }}">
+            <label>
+                Username
+                <input name="username" required autocomplete="username">
+            </label>
 
-        <br><br>
+            <label>
+                Password
+                <input type="password" name="password" required autocomplete="current-password">
+            </label>
 
-        <button type="submit">Login</button>
-    </form>
-    <p>Don't have an account?</p>
-    <a href="/register">Create an Account</a>
+            <button>Log in</button>
+        </form>
+
+        <p>
+            <a href="{{ url_for('register') }}">Create an account</a>
+        </p>
+    </main>
 </body>
 </html>
