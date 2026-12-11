@@ -1,0 +1,4 @@
+auth.db*
+results/*.db*
+scripts/data/accounts.csv
+__pycache__/
