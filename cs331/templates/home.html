@@ -1,0 +1,4 @@
+{% extends "base.html" %}{% block content %}
+<div class="card narrow"><h2>Welcome, {{ user }}</h2><p>You are logged in.</p>
+<a class="btn" href="{{ url_for('logout') }}">Log out</a></div>
+{% endblock %}

@@ -1,0 +1,10 @@
+{% extends "base.html" %}{% block content %}
+<div class="card narrow"><h2>Create account</h2>
+{% if error %}<div class="err">{{ error }}</div>{% endif %}
+<form method="post">
+<label>Username</label><input name="username" value="{{ username or '' }}" required>
+<label>Password (8+ characters)</label><input name="password" type="password" required>
+<label>Confirm password</label><input name="confirm" type="password" required>
+<p><button type="submit">Register</button></p></form>
+<p class="muted">Passwords are stored only as salted bcrypt hashes.</p></div>
+{% endblock %}

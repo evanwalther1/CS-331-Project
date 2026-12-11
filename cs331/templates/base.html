@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>{% block title %}CS 331 Auth{% endblock %}</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+:root{--bg:#f5f6f8;--card:#fff;--ink:#1d2330;--muted:#6b7280;--line:#e5e7eb;--accent:#2f5bea;--bad:#c62828;--warn:#b26a00;--ok:#2e7d32}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+header{background:#1d2330;color:#fff;padding:12px 24px;display:flex;justify-content:space-between;align-items:center}
+header a{color:#cfd8ff;margin-left:16px;text-decoration:none}
+main{max-width:1200px;margin:24px auto;padding:0 16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:20px;margin-bottom:20px}
+.narrow{max-width:380px;margin:60px auto}
+label{display:block;font-size:14px;margin:12px 0 4px}
+input,select{width:100%;padding:9px;border:1px solid var(--line);border-radius:6px;font-size:14px}
+button,.btn{background:var(--accent);color:#fff;border:0;border-radius:6px;padding:10px 16px;font-size:14px;cursor:pointer;text-decoration:none;display:inline-block}
+.err{background:#fdecea;color:var(--bad);padding:10px;border-radius:6px;margin-bottom:10px}
+.msg{background:#e8f5e9;color:var(--ok);padding:10px;border-radius:6px;margin-bottom:10px}
+.muted{color:var(--muted);font-size:13px}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line)}th{color:var(--muted);font-weight:600}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:20px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px}.stat .n{font-size:26px;font-weight:700}.stat .l{font-size:12px;color:var(--muted)}
+.pill{padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap}
+.success{background:#e8f5e9;color:var(--ok)}.fail_bad_password,.fail_no_user{background:#fdecea;color:var(--bad)}.blocked_lockout,.blocked_ratelimit{background:#fff4e5;color:var(--warn)}
+.brute_force{background:#fdecea;color:var(--bad)}.spraying{background:#f3e8fd;color:#6a1b9a}.stuffing{background:#e3f2fd;color:#1565c0}
+.filters{display:flex;gap:8px;flex-wrap:wrap;align-items:end}.filters div{flex:1;min-width:120px}
+h2{margin-top:0;font-size:18px}
+</style></head><body>
+<header><strong>CS 331 · Auth + Attacker Logger</strong><nav>
+{% if session.user %}<span>{{ session.user }}</span>{% if session.is_admin %}<a href="{{ url_for('admin') }}">Dashboard</a>{% endif %}<a href="{{ url_for('logout') }}">Log out</a>
+{% else %}<a href="{{ url_for('login') }}">Log in</a><a href="{{ url_for('register') }}">Register</a>{% endif %}
+</nav></header>
+<main>
+{% with msgs = get_flashed_messages() %}{% for m in msgs %}<div class="msg">{{ m }}</div>{% endfor %}{% endwith %}
+{% block content %}{% endblock %}
+</main></body></html>

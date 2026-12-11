@@ -1,0 +1,45 @@
+{% extends "base.html" %}{% block title %}Admin dashboard{% endblock %}{% block content %}
+<p class="muted">Defenses: <strong>{{ 'ON' if cfg.DEFENSES_ENABLED else 'OFF' }}</strong> ·
+lockout {{ cfg.LOCKOUT_THRESHOLD }} fails / {{ cfg.LOCKOUT_WINDOW//60 }} min → {{ cfg.LOCKOUT_DURATION//60 }} min ·
+rate limit {{ cfg.RATE_LIMIT_PER_MIN }}/min per IP · {{ user_count }} users</p>
+<div class="grid">
+<div class="stat"><div class="n">{{ total }}</div><div class="l">Login attempts</div></div>
+<div class="stat"><div class="n">{{ by_result.get('success',0) }}</div><div class="l">Successful</div></div>
+<div class="stat"><div class="n">{{ by_result.get('fail_bad_password',0) + by_result.get('fail_no_user',0) }}</div><div class="l">Failed</div></div>
+<div class="stat"><div class="n">{{ by_result.get('blocked_lockout',0) + by_result.get('blocked_ratelimit',0) }}</div><div class="l">Blocked by defenses</div></div>
+<div class="stat"><div class="n">{{ active_locks|length }}</div><div class="l">Accounts locked now</div></div>
+<div class="stat"><div class="n">{{ alerts_by_type.get('brute_force',0) }}</div><div class="l">Brute-force alerts</div></div>
+<div class="stat"><div class="n">{{ alerts_by_type.get('spraying',0) }}</div><div class="l">Spraying alerts</div></div>
+<div class="stat"><div class="n">{{ alerts_by_type.get('stuffing',0) }}</div><div class="l">Stuffing alerts</div></div>
+</div>
+
+<div class="card"><h2>Flagged activity</h2>
+{% if alerts %}<table><tr><th>Time</th><th>Type</th><th>Target</th><th>Details</th></tr>
+{% for a in alerts %}<tr><td>{{ a.ts|dt }}</td><td><span class="pill {{ a.attack_type }}">{{ a.attack_type }}</span></td>
+<td><a href="?{{ a.key_type }}={{ a.key_value }}">{{ a.key_type }}: {{ a.key_value }}</a></td><td>{{ a.details }}</td></tr>{% endfor %}</table>
+{% else %}<p class="muted">No alerts yet.</p>{% endif %}</div>
+
+<div class="card"><h2>Active lockouts</h2>
+{% if active_locks %}<table><tr><th>Username</th><th>Locked at</th><th>Unlocks at</th></tr>
+{% for l in active_locks %}<tr><td><a href="?username={{ l.username }}">{{ l.username }}</a></td><td>{{ l.locked_at|dt }}</td><td>{{ l.locked_until|dt }}</td></tr>{% endfor %}</table>
+{% else %}<p class="muted">No accounts locked.</p>{% endif %}</div>
+
+<div class="card"><h2>Top source IPs by failures</h2>
+<table><tr><th>IP</th><th>Attempts</th><th>Failed/blocked</th><th>Distinct usernames</th></tr>
+{% for r in top_ips %}<tr><td><a href="?ip={{ r.ip }}">{{ r.ip }}</a></td><td>{{ r.total }}</td><td>{{ r.failed }}</td><td>{{ r.users }}</td></tr>{% endfor %}</table></div>
+
+<div class="card"><h2>Login log (append-only)</h2>
+<form class="filters" method="get">
+<div><label>Username</label><input name="username" value="{{ args.get('username','') }}"></div>
+<div><label>IP</label><input name="ip" value="{{ args.get('ip','') }}"></div>
+<div><label>Result</label><select name="result"><option value="">any</option>
+{% for r in ['success','fail_bad_password','fail_no_user','blocked_lockout','blocked_ratelimit'] %}<option {{ 'selected' if args.get('result')==r }}>{{ r }}</option>{% endfor %}</select></div>
+<div><label>Sim label</label><select name="label"><option value="">any</option>
+{% for r in ['normal','brute_force','spraying','stuffing'] %}<option {{ 'selected' if args.get('label')==r }}>{{ r }}</option>{% endfor %}</select></div>
+<div><button type="submit">Filter</button> <a class="btn" style="background:#6b7280" href="{{ url_for('admin') }}">Clear</a>
+<a class="btn" style="background:#2e7d32" href="{{ url_for('export_csv', **args) }}">CSV</a></div>
+</form><p class="muted">Showing latest 200. Attempted passwords are never stored.</p>
+<table><tr><th>#</th><th>Time</th><th>Username</th><th>IP</th><th>Exists</th><th>Result</th><th>Latency</th><th>Label</th></tr>
+{% for a in attempts %}<tr><td>{{ a.id }}</td><td>{{ a.ts|dt }}</td><td>{{ a.username }}</td><td>{{ a.ip }}</td><td>{{ 'yes' if a.user_exists else 'no' }}</td>
+<td><span class="pill {{ a.result }}">{{ a.result }}</span></td><td>{{ '%.0f'|format(a.latency_ms or 0) }} ms</td><td>{{ a.label or '' }}</td></tr>{% endfor %}</table></div>
+{% endblock %}
